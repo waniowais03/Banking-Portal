@@ -160,6 +160,13 @@ function Dashboard() {
           </div>
         </div>
 
+        <button
+          className="dashboard-about-link"
+          onClick={() => navigate("/about")}
+        >
+          About Me <span>↗</span>
+        </button>
+
         <div className="dashboard-header-actions">
           <button
             className="header-icon-button"

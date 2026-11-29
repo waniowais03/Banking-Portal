@@ -11,6 +11,7 @@ import Transfer from "./pages/Transfer";
 import Transactions from "./pages/Transactions";
 import Account from "./pages/Account";
 import PinManagement from "./pages/PinManagement";
+import About from "./pages/About";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
@@ -28,6 +29,11 @@ function App() {
       <Route
         path="/register"
         element={<Register />}
+      />
+
+      <Route
+        path="/about"
+        element={<About />}
       />
 
       {/* =========================

@@ -12,6 +12,11 @@ function PinManagement() {
   const [newPin, setNewPin] = useState("");
   const [password, setPassword] = useState("");
 
+  const [showPin, setShowPin] = useState(false);
+  const [showOldPin, setShowOldPin] = useState(false);
+  const [showNewPin, setShowNewPin] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -34,6 +39,11 @@ function PinManagement() {
 
     if (!password) {
       setError("Please enter your password.");
+      return;
+    }
+
+    if (!accountNumber) {
+      setError("Account number not found.");
       return;
     }
 
@@ -91,6 +101,11 @@ function PinManagement() {
       return;
     }
 
+    if (!accountNumber) {
+      setError("Account number not found.");
+      return;
+    }
+
     try {
       setLoading(true);
 
@@ -137,159 +152,210 @@ function PinManagement() {
     setOldPin("");
     setNewPin("");
     setPassword("");
+
+    setShowPin(false);
+    setShowOldPin(false);
+    setShowNewPin(false);
+    setShowPassword(false);
   };
 
-  return (
-    <div className="page-container">
-      <div className="page-card">
+  const renderPasswordField = ({
+    id,
+    label,
+    value,
+    onChange,
+    visible,
+    onToggle,
+    placeholder,
+    numeric = false,
+  }) => (
+    <div className="form-group">
+      <label htmlFor={id}>{label}</label>
+
+      <div className="password-field">
+        <input
+          id={id}
+          type={visible ? "text" : "password"}
+          inputMode={numeric ? "numeric" : undefined}
+          maxLength={numeric ? 4 : undefined}
+          pattern={numeric ? "[0-9]{4}" : undefined}
+          placeholder={placeholder}
+          value={value}
+          onChange={(event) =>
+            onChange(
+              numeric
+                ? event.target.value.replace(/\D/g, "").slice(0, 4)
+                : event.target.value
+            )
+          }
+          autoComplete="off"
+          required
+          disabled={loading}
+        />
+
         <button
-          className="back-button"
+          type="button"
+          className="password-toggle"
+          onClick={onToggle}
+          aria-label={visible ? `Hide ${label}` : `Show ${label}`}
+          aria-pressed={visible}
+          disabled={loading}
+        >
+          {visible ? "Hide" : "Show"}
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <main className="banking-operation-page pin-management-page">
+      <div className="operation-card pin-operation-card">
+        <button
+          type="button"
+          className="operation-back-button"
           onClick={() => navigate("/dashboard")}
         >
-          ← Dashboard
+          <span aria-hidden="true">←</span>
+          Back to Dashboard
         </button>
 
-        <h1>PIN Management</h1>
-        <p>Securely create or update your account PIN.</p>
+        <div className="operation-heading">
+          <div className="operation-icon pin-icon" aria-hidden="true">
+            ◈
+          </div>
+          <span className="eyebrow">SECURITY CENTER</span>
+          <h1>PIN Management</h1>
+          <p>Create or update your transaction PIN securely.</p>
+        </div>
 
-        <div className="tab-buttons">
+        <div className="pin-mode-tabs" role="tablist" aria-label="PIN action">
           <button
             type="button"
-            className={mode === "create" ? "active-tab" : ""}
+            role="tab"
+            aria-selected={mode === "create"}
+            className={mode === "create" ? "active" : ""}
             onClick={() => switchMode("create")}
+            disabled={loading}
           >
             Create PIN
           </button>
 
           <button
             type="button"
-            className={mode === "update" ? "active-tab" : ""}
+            role="tab"
+            aria-selected={mode === "update"}
+            className={mode === "update" ? "active" : ""}
             onClick={() => switchMode("update")}
+            disabled={loading}
           >
             Update PIN
           </button>
         </div>
 
+        <div className="pin-form-intro">
+          <h2>{mode === "create" ? "Set up your PIN" : "Change your PIN"}</h2>
+          <p>
+            {mode === "create"
+              ? "Create a secure 4-digit PIN for banking transactions."
+              : "Verify your current PIN and choose a new one."}
+          </p>
+        </div>
+
         {message && (
-          <div className="success-message">
+          <div className="success-message" role="status">
             {message}
           </div>
         )}
 
         {error && (
-          <div className="error-message">
+          <div className="error-message" role="alert">
             {error}
           </div>
         )}
 
         {mode === "create" ? (
           <form onSubmit={handleCreatePin}>
-            <div className="form-group">
-              <label htmlFor="pin">New PIN</label>
+            {renderPasswordField({
+              id: "pin",
+              label: "New Transaction PIN",
+              value: pin,
+              onChange: setPin,
+              visible: showPin,
+              onToggle: () => setShowPin((previous) => !previous),
+              placeholder: "Enter 4-digit PIN",
+              numeric: true,
+            })}
 
-              <input
-                id="pin"
-                type="password"
-                inputMode="numeric"
-                maxLength="4"
-                placeholder="Enter 4-digit PIN"
-                value={pin}
-                onChange={(event) =>
-                  setPin(event.target.value.replace(/\D/g, ""))
-                }
-                disabled={loading}
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="create-password">
-                Account Password
-              </label>
-
-              <input
-                id="create-password"
-                type="password"
-                placeholder="Enter account password"
-                value={password}
-                onChange={(event) =>
-                  setPassword(event.target.value)
-                }
-                disabled={loading}
-              />
-            </div>
+            {renderPasswordField({
+              id: "create-password",
+              label: "Account Password",
+              value: password,
+              onChange: setPassword,
+              visible: showPassword,
+              onToggle: () => setShowPassword((previous) => !previous),
+              placeholder: "Enter account password",
+            })}
 
             <button
               type="submit"
-              className="primary-button"
+              className="primary-button operation-submit"
               disabled={loading}
             >
-              {loading ? "Creating..." : "Create PIN"}
+              <span>{loading ? "Creating PIN..." : "Create Secure PIN"}</span>
+              <span aria-hidden="true">↗</span>
             </button>
           </form>
         ) : (
           <form onSubmit={handleUpdatePin}>
-            <div className="form-group">
-              <label htmlFor="old-pin">Old PIN</label>
+            {renderPasswordField({
+              id: "old-pin",
+              label: "Current Transaction PIN",
+              value: oldPin,
+              onChange: setOldPin,
+              visible: showOldPin,
+              onToggle: () => setShowOldPin((previous) => !previous),
+              placeholder: "Enter current PIN",
+              numeric: true,
+            })}
 
-              <input
-                id="old-pin"
-                type="password"
-                inputMode="numeric"
-                maxLength="4"
-                placeholder="Enter old PIN"
-                value={oldPin}
-                onChange={(event) =>
-                  setOldPin(event.target.value.replace(/\D/g, ""))
-                }
-                disabled={loading}
-              />
-            </div>
+            {renderPasswordField({
+              id: "new-pin",
+              label: "New Transaction PIN",
+              value: newPin,
+              onChange: setNewPin,
+              visible: showNewPin,
+              onToggle: () => setShowNewPin((previous) => !previous),
+              placeholder: "Enter new 4-digit PIN",
+              numeric: true,
+            })}
 
-            <div className="form-group">
-              <label htmlFor="new-pin">New PIN</label>
-
-              <input
-                id="new-pin"
-                type="password"
-                inputMode="numeric"
-                maxLength="4"
-                placeholder="Enter new PIN"
-                value={newPin}
-                onChange={(event) =>
-                  setNewPin(event.target.value.replace(/\D/g, ""))
-                }
-                disabled={loading}
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="update-password">
-                Account Password
-              </label>
-
-              <input
-                id="update-password"
-                type="password"
-                placeholder="Enter account password"
-                value={password}
-                onChange={(event) =>
-                  setPassword(event.target.value)
-                }
-                disabled={loading}
-              />
-            </div>
+            {renderPasswordField({
+              id: "update-password",
+              label: "Account Password",
+              value: password,
+              onChange: setPassword,
+              visible: showPassword,
+              onToggle: () => setShowPassword((previous) => !previous),
+              placeholder: "Enter account password",
+            })}
 
             <button
               type="submit"
-              className="primary-button"
+              className="primary-button operation-submit"
               disabled={loading}
             >
-              {loading ? "Updating..." : "Update PIN"}
+              <span>{loading ? "Updating PIN..." : "Update Secure PIN"}</span>
+              <span aria-hidden="true">↗</span>
             </button>
           </form>
         )}
+
+        <div className="operation-security-note">
+          <span aria-hidden="true">✓</span>
+          Your PIN is protected by secure account verification.
+        </div>
       </div>
-    </div>
+    </main>
   );
 }
 

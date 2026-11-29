@@ -8,6 +8,7 @@ function Transfer() {
   const [targetAccountNumber, setTargetAccountNumber] = useState("");
   const [amount, setAmount] = useState("");
   const [pin, setPin] = useState("");
+  const [showPin, setShowPin] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -62,8 +63,7 @@ function Transfer() {
       const responseMessage =
         typeof response.data === "string"
           ? response.data
-          : response.data?.message ||
-            "Fund transferred successfully.";
+          : response.data?.message || "Fund transferred successfully.";
 
       setMessage(responseMessage);
 
@@ -89,101 +89,134 @@ function Transfer() {
   };
 
   return (
-    <div className="page-container">
-      <div className="page-card">
+    <main className="banking-operation-page">
+      <div className="operation-card">
         <button
-          className="back-button"
+          type="button"
+          className="operation-back-button"
           onClick={() => navigate("/dashboard")}
         >
-          ← Dashboard
+          <span aria-hidden="true">←</span>
+          Back to Dashboard
         </button>
 
-        <h1>Fund Transfer</h1>
-        <p>Transfer money securely to another account.</p>
+        <div className="operation-heading">
+          <div className="operation-icon transfer-icon" aria-hidden="true">
+            ⇄
+          </div>
+          <span className="eyebrow">ACCOUNT SERVICES</span>
+          <h1>Fund Transfer</h1>
+          <p>Send money securely to another bank account.</p>
+        </div>
+
+        <div className="operation-account-summary">
+          <span>FROM ACCOUNT</span>
+          <strong>{sourceAccountNumber || "—"}</strong>
+        </div>
 
         {message && (
-          <div className="success-message">
+          <div className="success-message" role="status">
             {message}
           </div>
         )}
 
         {error && (
-          <div className="error-message">
+          <div className="error-message" role="alert">
             {error}
           </div>
         )}
 
-        <div className="transfer-summary">
-          <span>From Account</span>
-          <strong>{sourceAccountNumber || "—"}</strong>
-        </div>
-
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label htmlFor="targetAccountNumber">
-              Target Account Number
+              Recipient Account Number
             </label>
-
             <input
               id="targetAccountNumber"
               type="text"
-              placeholder="Enter target account number"
+              placeholder="Enter recipient account number"
               value={targetAccountNumber}
               onChange={(event) =>
                 setTargetAccountNumber(event.target.value)
               }
+              autoComplete="off"
               disabled={loading}
+              required
             />
+            <span className="field-hint">
+              Double-check the recipient account number before transferring.
+            </span>
+          </div>
+
+          <div className="form-group deposit-amount-group">
+            <label htmlFor="transfer-amount">Transfer Amount</label>
+
+            <div className="amount-input-wrapper">
+              <span className="currency-symbol">₹</span>
+              <input
+                id="transfer-amount"
+                type="number"
+                min="1"
+                step="0.01"
+                placeholder="0.00"
+                value={amount}
+                onChange={(event) => setAmount(event.target.value)}
+                disabled={loading}
+                required
+              />
+              <span className="amount-currency">INR</span>
+            </div>
           </div>
 
           <div className="form-group">
-            <label htmlFor="transfer-amount">
-              Amount
-            </label>
+            <label htmlFor="transfer-pin">Transaction PIN</label>
 
-            <input
-              id="transfer-amount"
-              type="number"
-              min="1"
-              step="0.01"
-              placeholder="Enter amount"
-              value={amount}
-              onChange={(event) =>
-                setAmount(event.target.value)
-              }
-              disabled={loading}
-            />
-          </div>
+            <div className="password-field">
+              <input
+                id="transfer-pin"
+                type={showPin ? "text" : "password"}
+                inputMode="numeric"
+                maxLength="4"
+                pattern="[0-9]{4}"
+                placeholder="Enter your 4-digit PIN"
+                value={pin}
+                onChange={(event) =>
+                  setPin(event.target.value.replace(/\D/g, "").slice(0, 4))
+                }
+                autoComplete="off"
+                disabled={loading}
+                required
+              />
 
-          <div className="form-group">
-            <label htmlFor="transfer-pin">
-              Transaction PIN
-            </label>
-
-            <input
-              id="transfer-pin"
-              type="password"
-              inputMode="numeric"
-              maxLength="4"
-              placeholder="Enter 4-digit PIN"
-              value={pin}
-              onChange={(event) =>
-                setPin(event.target.value.replace(/\D/g, ""))
-              }
-              disabled={loading}
-            />
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setShowPin((previous) => !previous)}
+                aria-label={showPin ? "Hide PIN" : "Show PIN"}
+                aria-pressed={showPin}
+                disabled={loading}
+              >
+                {showPin ? "Hide" : "Show"}
+              </button>
+            </div>
           </div>
 
           <button
             type="submit"
-            className="primary-button"
+            className="primary-button operation-submit"
             disabled={loading}
           >
-            {loading ? "Processing..." : "Transfer Funds"}
+            <span>{loading ? "Processing Transfer..." : "Confirm Transfer"}</span>
+            <span aria-hidden="true">↗</span>
           </button>
         </form>
+
+        <div className="operation-security-note">
+          <span aria-hidden="true">✓</span>
+          Transfers are protected by transaction PIN verification.
+        </div>
       </div>
-    </div>
+    </main>
   );
 }
 

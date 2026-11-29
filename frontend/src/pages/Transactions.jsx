@@ -62,9 +62,7 @@ function Transactions() {
   }, [loadTransactions]);
 
   const formatDate = (date) => {
-    if (!date) {
-      return "—";
-    }
+    if (!date) return "—";
 
     const parsedDate = new Date(date);
 
@@ -98,6 +96,7 @@ function Transactions() {
           label: "Cash Deposit",
           category: "CREDIT",
           icon: "↓",
+          description: "Money added to your account",
         };
 
       case "CASH_WITHDRAWAL":
@@ -105,13 +104,15 @@ function Transactions() {
           label: "Cash Withdrawal",
           category: "DEBIT",
           icon: "↑",
+          description: "Money withdrawn from your account",
         };
 
       case "CASH_TRANSFER":
         return {
           label: "Fund Transfer",
           category: "TRANSFER",
-          icon: "↔",
+          icon: "⇄",
+          description: "Account-to-account transfer",
         };
 
       default:
@@ -119,154 +120,169 @@ function Transactions() {
           label: type || "Transaction",
           category: "TRANSACTION",
           icon: "₹",
+          description: "Banking transaction",
         };
     }
   };
 
   return (
-    <div className="page-container">
-      <div className="page-card">
-
-        {/* Header */}
-        <div className="transaction-header">
+    <main className="transactions-page">
+      <div className="transactions-container">
+        <header className="transactions-page-header">
           <div>
             <button
-              className="back-button"
+              type="button"
+              className="operation-back-button"
               onClick={() => navigate("/dashboard")}
             >
-              ← Dashboard
+              <span aria-hidden="true">←</span>
+              Back to Dashboard
             </button>
 
-            <h1>Transactions</h1>
+            <span className="eyebrow transactions-eyebrow">
+              ACCOUNT ACTIVITY
+            </span>
+
+            <h1>Transaction History</h1>
 
             <p>
-              Transaction history for account{" "}
-              <strong>{accountNumber || "—"}</strong>
+              View and track all your banking activities in one place.
             </p>
           </div>
 
           <button
-            className="primary-button"
+            type="button"
+            className="transaction-refresh-button"
             onClick={() => loadTransactions(false)}
             disabled={loading || refreshing}
           >
-            {refreshing ? "Refreshing..." : "↻ Refresh"}
+            <span aria-hidden="true">↻</span>
+            {refreshing ? "Refreshing..." : "Refresh"}
           </button>
-        </div>
+        </header>
 
-        {/* Loading */}
-        {loading && (
-          <div className="empty-state">
-            <div className="spinner"></div>
-
-            <h3>Loading transactions...</h3>
-
-            <p>
-              Please wait while we fetch your transaction history.
-            </p>
+        <section className="transactions-account-banner">
+          <div className="transactions-account-icon" aria-hidden="true">
+            ◉
           </div>
+
+          <div>
+            <span>ACCOUNT NUMBER</span>
+            <strong>{accountNumber || "—"}</strong>
+          </div>
+
+          <div className="transactions-count">
+            <span>TRANSACTIONS</span>
+            <strong>{transactions.length}</strong>
+          </div>
+        </section>
+
+        {loading && (
+          <section className="transactions-empty-state">
+            <div className="transactions-spinner" />
+            <h3>Loading transactions</h3>
+            <p>Please wait while we retrieve your account activity.</p>
+          </section>
         )}
 
-        {/* Error */}
         {!loading && error && (
-          <div>
-            <div className="error-message">
-              {error}
-            </div>
+          <section className="transactions-empty-state">
+            <div className="transactions-empty-icon error-icon">!</div>
+            <h3>Unable to load transactions</h3>
+            <p>{error}</p>
 
             <button
-              className="primary-button"
+              type="button"
+              className="primary-button transactions-action-button"
               onClick={() => loadTransactions(true)}
             >
               Try Again
             </button>
-          </div>
+          </section>
         )}
 
-        {/* Empty */}
-        {!loading &&
-          !error &&
-          transactions.length === 0 && (
-            <div className="empty-state">
-              <div className="empty-icon">☷</div>
+        {!loading && !error && transactions.length === 0 && (
+          <section className="transactions-empty-state">
+            <div className="transactions-empty-icon">☷</div>
+            <h3>No Transactions Yet</h3>
+            <p>
+              Your transaction history will appear here once you make your
+              first banking transaction.
+            </p>
 
-              <h3>No Transactions Available</h3>
+            <button
+              type="button"
+              className="primary-button transactions-action-button"
+              onClick={() => navigate("/deposit")}
+            >
+              Make a Deposit
+              <span aria-hidden="true">↗</span>
+            </button>
+          </section>
+        )}
 
-              <p>
-                Your transaction history will appear here
-                after you perform a banking transaction.
-              </p>
+        {!loading && !error && transactions.length > 0 && (
+          <section className="transactions-history-section">
+            <div className="transactions-section-heading">
+              <div>
+                <h2>Recent Activity</h2>
+                <p>Your latest account transactions</p>
+              </div>
 
-              <button
-                className="primary-button"
-                onClick={() => navigate("/deposit")}
-              >
-                Make a Deposit
-              </button>
+              <span className="transactions-total-count">
+                {transactions.length} Records
+              </span>
             </div>
-          )}
 
-        {/* Transactions */}
-        {!loading &&
-          !error &&
-          transactions.length > 0 && (
-            <div className="transaction-list">
-
+            <div className="transaction-list premium-transaction-list">
               {transactions.map((transaction, index) => {
                 const info = getTransactionInfo(
                   transaction.transactionType
                 );
 
                 return (
-                  <div
-                    className="transaction-card"
+                  <article
+                    className="transaction-card premium-transaction-card"
                     key={
                       transaction.id ||
                       `${transaction.transactionDate}-${index}`
                     }
                   >
-
-                    {/* Icon */}
-                    <div className="transaction-icon">
+                    <div
+                      className={`transaction-icon transaction-icon-${info.category.toLowerCase()}`}
+                    >
                       {info.icon}
                     </div>
 
-                    {/* Main information */}
                     <div className="transaction-main">
-
                       <h3>{info.label}</h3>
+                      <p>{formatDate(transaction.transactionDate)}</p>
 
-                      <p>
-                        {formatDate(
-                          transaction.transactionDate
-                        )}
-                      </p>
-
-                      <span className="transaction-category">
+                      <span
+                        className={`transaction-category transaction-badge-${info.category.toLowerCase()}`}
+                      >
                         {info.category}
                       </span>
-
                     </div>
 
-                    {/* Amount */}
                     <div
-                      className={`transaction-amount ${info.category.toLowerCase()}`}
+                      className={`transaction-amount transaction-amount-${info.category.toLowerCase()}`}
                     >
-                      {info.category === "CREDIT"
-                        ? "+"
-                        : info.category === "DEBIT"
-                        ? "-"
-                        : ""}
-                      {formatAmount(transaction.amount)}
+                      <strong>
+                        {info.category === "CREDIT"
+                          ? "+"
+                          : info.category === "DEBIT"
+                          ? "-"
+                          : ""}
+                        {formatAmount(transaction.amount)}
+                      </strong>
+                      <span>{info.description}</span>
                     </div>
 
-                    {/* Details */}
                     <div className="transaction-details">
-
                       <p>
                         <strong>Source:</strong>{" "}
-                        {transaction.sourceAccountNumber ||
-                          "—"}
+                        {transaction.sourceAccountNumber || "—"}
                       </p>
 
                       {transaction.targetAccountNumber && (
@@ -275,18 +291,15 @@ function Transactions() {
                           {transaction.targetAccountNumber}
                         </p>
                       )}
-
                     </div>
-
-                  </div>
+                  </article>
                 );
               })}
-
             </div>
-          )}
-
+          </section>
+        )}
       </div>
-    </div>
+    </main>
   );
 }
 

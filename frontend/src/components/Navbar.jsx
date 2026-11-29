@@ -44,6 +44,14 @@ function Navbar() {
         </div>
       </div>
 
+      {/* ABOUT ME - LEFT SIDE NAVIGATION */}
+      <button
+        className={`navbar-about-link ${isActive("/about") ? "active" : ""}`}
+        onClick={() => handleNavigation("/about")}
+      >
+        About Me
+      </button>
+
       {/* DESKTOP NAVIGATION */}
       <div className={`navbar-links ${menuOpen ? "open" : ""}`}>
         <button

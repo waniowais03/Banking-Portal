@@ -14,7 +14,6 @@ function Account() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Bank statement states
   const [statementLoading, setStatementLoading] = useState(false);
   const [statementMessage, setStatementMessage] = useState("");
   const [statementError, setStatementError] = useState("");
@@ -49,7 +48,6 @@ function Account() {
     loadAccount();
   }, []);
 
-  // Send bank statement
   const handleSendStatement = async () => {
     try {
       setStatementLoading(true);
@@ -83,147 +81,209 @@ function Account() {
     }
   };
 
+  const formatBalance = (balance) => {
+    return Number(balance || 0).toLocaleString("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  };
+
+  const initials = (user?.name || "User")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("");
+
   if (loading) {
     return (
-      <div className="page-container">
-        <div className="page-card">
-          <h2>Loading account details...</h2>
+      <main className="account-page">
+        <div className="account-state-card">
+          <div className="transactions-spinner" />
+          <h2>Loading account details</h2>
+          <p>Please wait while we retrieve your banking information.</p>
         </div>
-      </div>
+      </main>
     );
   }
 
   if (error) {
     return (
-      <div className="page-container">
-        <div className="page-card">
-          <h2>{error}</h2>
-
+      <main className="account-page">
+        <div className="account-state-card">
+          <div className="transactions-empty-icon error-icon">!</div>
+          <h2>Unable to load account</h2>
+          <p>{error}</p>
           <button
+            type="button"
             className="primary-button"
             onClick={() => navigate("/dashboard")}
           >
             Back to Dashboard
           </button>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="page-container">
-      <div className="page-card">
+    <main className="account-page">
+      <div className="account-container">
+        <header className="account-page-header">
+          <div>
+            <button
+              type="button"
+              className="operation-back-button"
+              onClick={() => navigate("/dashboard")}
+            >
+              <span aria-hidden="true">←</span>
+              Back to Dashboard
+            </button>
 
-        {/* Back Button */}
-        <button
-          className="back-button"
-          onClick={() => navigate("/dashboard")}
-        >
-          ← Dashboard
-        </button>
+            <span className="eyebrow account-eyebrow">
+              YOUR BANKING PROFILE
+            </span>
+            <h1>Account Details</h1>
+            <p>Manage and view your personal banking information.</p>
+          </div>
+        </header>
 
-        <h1>Account Details</h1>
+        <section className="account-profile-card">
+          <div className="account-avatar">{initials || "U"}</div>
 
-        <p>
-          View your personal and banking information.
-        </p>
-
-        {/* Account Details */}
-        <div className="details-list">
-
-          <div className="detail-row">
-            <span>Name</span>
-            <strong>{user?.name || "—"}</strong>
+          <div className="account-profile-info">
+            <span>ACCOUNT HOLDER</span>
+            <h2>{user?.name || "—"}</h2>
+            <p>{user?.email || "—"}</p>
           </div>
 
-          <div className="detail-row">
-            <span>Email</span>
-            <strong>{user?.email || "—"}</strong>
+          <div className="account-status">
+            <span className="account-status-dot" />
+            Account Profile
+          </div>
+        </section>
+
+        <section className="account-balance-card">
+          <div>
+            <span className="account-balance-label">
+              AVAILABLE ACCOUNT BALANCE
+            </span>
+            <div className="account-balance-amount">
+              <span>₹</span>
+              {formatBalance(account?.balance)}
+            </div>
+            <p>Your current account balance</p>
           </div>
 
-          <div className="detail-row">
-            <span>Phone Number</span>
-            <strong>{user?.phoneNumber || "—"}</strong>
+          <div className="account-balance-decoration" aria-hidden="true">
+            ₹
           </div>
+        </section>
 
-          <div className="detail-row">
-            <span>Address</span>
-            <strong>{user?.address || "—"}</strong>
-          </div>
+        <div className="account-information-grid">
+          <section className="account-information-card">
+            <div className="account-section-heading">
+              <div className="account-section-icon personal-section-icon">
+                ◉
+              </div>
+              <div>
+                <h2>Personal Information</h2>
+                <p>Your registered personal details</p>
+              </div>
+            </div>
 
-          <div className="detail-row">
-            <span>Account Number</span>
-            <strong>
-              {account?.accountNumber || "—"}
-            </strong>
-          </div>
+            <div className="account-detail-list">
+              <div className="account-detail-item">
+                <span>Full Name</span>
+                <strong>{user?.name || "—"}</strong>
+              </div>
 
-          <div className="detail-row">
-            <span>Account Type</span>
-            <strong>
-              {account?.accountType || "—"}
-            </strong>
-          </div>
+              <div className="account-detail-item">
+                <span>Email Address</span>
+                <strong>{user?.email || "—"}</strong>
+              </div>
 
-          <div className="detail-row">
-            <span>Balance</span>
-            <strong>
-              ₹
-              {Number(account?.balance || 0).toLocaleString(
-                "en-IN",
-                {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                }
-              )}
-            </strong>
-          </div>
+              <div className="account-detail-item">
+                <span>Phone Number</span>
+                <strong>{user?.phoneNumber || "—"}</strong>
+              </div>
 
-          <div className="detail-row">
-            <span>Branch</span>
-            <strong>
-              {account?.branch || "—"}
-            </strong>
-          </div>
+              <div className="account-detail-item">
+                <span>Residential Address</span>
+                <strong>{user?.address || "—"}</strong>
+              </div>
+            </div>
+          </section>
 
-          <div className="detail-row">
-            <span>IFSC Code</span>
-            <strong>
-              {account?.ifscCode || "—"}
-            </strong>
-          </div>
+          <section className="account-information-card">
+            <div className="account-section-heading">
+              <div className="account-section-icon banking-section-icon">
+                ₹
+              </div>
+              <div>
+                <h2>Banking Information</h2>
+                <p>Your account and branch details</p>
+              </div>
+            </div>
 
+            <div className="account-detail-list">
+              <div className="account-detail-item">
+                <span>Account Number</span>
+                <strong>{account?.accountNumber || "—"}</strong>
+              </div>
+
+              <div className="account-detail-item">
+                <span>Account Type</span>
+                <strong>{account?.accountType || "—"}</strong>
+              </div>
+
+              <div className="account-detail-item">
+                <span>Branch</span>
+                <strong>{account?.branch || "—"}</strong>
+              </div>
+
+              <div className="account-detail-item">
+                <span>IFSC Code</span>
+                <strong>{account?.ifscCode || "—"}</strong>
+              </div>
+            </div>
+          </section>
         </div>
 
-        {/* Bank Statement Section */}
-        <div style={{ marginTop: "30px" }}>
+        <section className="account-statement-card">
+          <div className="statement-icon">▤</div>
+
+          <div className="statement-content">
+            <h2>Bank Statement</h2>
+            <p>
+              Request your bank statement through your registered account.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            className="primary-button statement-button"
+            onClick={handleSendStatement}
+            disabled={statementLoading}
+          >
+            {statementLoading ? "Sending..." : "Send Statement"}
+            <span aria-hidden="true">↗</span>
+          </button>
 
           {statementMessage && (
-            <div className="success-message">
+            <div className="success-message statement-feedback" role="status">
               {statementMessage}
             </div>
           )}
 
           {statementError && (
-            <div className="error-message">
+            <div className="error-message statement-feedback" role="alert">
               {statementError}
             </div>
           )}
-
-          <button
-            className="primary-button"
-            onClick={handleSendStatement}
-            disabled={statementLoading}
-          >
-            {statementLoading
-              ? "Sending Statement..."
-              : "📄 Send Bank Statement"}
-          </button>
-
-        </div>
-
+        </section>
       </div>
-    </div>
+    </main>
   );
 }
 

@@ -1,13 +1,10 @@
 # 🏦 Banking Portal
 
-A full-stack banking portal application built with **Spring Boot, Spring Security, JWT, MySQL, and React + Vite**.
+A full-stack digital banking application built with **Spring Boot, Spring Security, JWT, MySQL, and React + Vite**.
 
-The project is divided into two major parts:
+The application brings common banking workflows into one web-based portal, including user registration, authentication, account management, transaction PIN management, deposits, withdrawals, fund transfers, and transaction history.
 
-- **Backend** — Spring Boot REST API
-- **Frontend** — React + Vite banking interface
-
-It provides user registration, authentication, OTP/email verification, PIN management, account management, cash deposit, cash withdrawal, fund transfer, and transaction history.
+**Review 2 update:** The frontend has received a complete visual redesign with a consistent dark fintech interface, refreshed banking screens, improved navigation, and a new **About Me** page.
 
 ---
 
@@ -18,10 +15,11 @@ It provides user registration, authentication, OTP/email verification, PIN manag
 - User login
 - Spring Security authentication
 - JWT-based authorization
-- OTP/email verification
+- OTP/email verification functionality
 - Password encoding
-- Secure PIN management
+- Transaction PIN creation and update
 - Protected banking endpoints
+- Input validation and exception handling
 
 ### 🏦 Banking Operations
 - Cash deposit
@@ -34,14 +32,34 @@ It provides user registration, authentication, OTP/email verification, PIN manag
 - Bank statement functionality
 
 ### 👤 Account Management
-Users can view and manage:
+Users can view their:
 - Personal information
 - Account number
 - Account type
 - Available balance
 - Branch information
 - IFSC information
-- Account security/status
+- Account status/security information
+
+### 🙋 About Me
+The Review 2 frontend adds a dedicated profile page featuring:
+- Education details
+- Career goal
+- Technical skills
+- Featured projects
+- Instagram, LinkedIn, and GitHub links
+- Navigation back to the Banking Portal
+
+### 🎨 Review 2 UI/UX Improvements
+- Consistent dark navy fintech theme
+- Violet and blue gradient accents
+- Refined typography, spacing, borders, and card layouts
+- Updated dashboard with quick actions and account summary
+- Refreshed login and registration screens
+- Redesigned account, transaction, deposit, withdrawal, transfer, and PIN pages
+- Improved form controls and password/PIN visibility buttons
+- Hover and entrance animations
+- Responsive layouts for smaller screens
 
 ### 📧 OTP & Email
 The backend includes OTP and email functionality for verification and email-based operations using Spring Mail/SMTP.
@@ -64,8 +82,8 @@ The backend contains custom exception handling for situations such as:
 
 | Technology | Purpose |
 |---|---|
-| Java | Programming language |
-| Spring Boot | Backend framework |
+| Java 17 | Programming language |
+| Spring Boot 3.3.1 | Backend framework |
 | Spring Web | REST APIs |
 | Spring Data JPA | Database access |
 | Hibernate | ORM |
@@ -88,7 +106,7 @@ The backend contains custom exception handling for situations such as:
 | React | UI development |
 | Vite | Development/build tool |
 | JavaScript | Programming language |
-| CSS | Styling |
+| CSS | Styling and responsive layouts |
 | npm | Package management |
 
 ---
@@ -162,7 +180,6 @@ MySQL Database
 ```
 
 Additional layers/components include:
-
 - Entity layer
 - DTO layer
 - Mapper layer
@@ -176,16 +193,7 @@ Additional layers/components include:
 Handles HTTP requests and exposes REST endpoints.
 
 ### Service Layer
-Contains business logic for:
-- Authentication
-- Users
-- Accounts
-- PIN validation
-- Deposits
-- Withdrawals
-- Transfers
-- Transactions
-- OTP operations
+Contains business logic for authentication, users, accounts, PIN validation, deposits, withdrawals, transfers, transactions, and OTP operations.
 
 ### Repository Layer
 Uses Spring Data JPA to communicate with MySQL.
@@ -228,13 +236,12 @@ spring.datasource.password=YOUR_PASSWORD
 # 🔐 Security
 
 The project uses multiple security mechanisms:
-
 - Spring Security
 - JWT authentication
 - Bearer token authorization
 - Password encoding
-- Transaction PIN
-- OTP verification
+- Transaction PIN validation
+- OTP verification functionality
 - Protected REST endpoints
 - Input validation
 
@@ -246,6 +253,8 @@ Never commit the following to a public repository:
 MySQL password
 Email password / app password
 JWT secret
+OTP HMAC secret
+Idempotency HMAC secret
 External API keys
 Private credentials
 ```
@@ -266,7 +275,7 @@ Registration
 Login
  │
  ▼
-OTP Verification
+Authentication / OTP functionality
  │
  ▼
 JWT Token
@@ -279,7 +288,8 @@ Authenticated Dashboard
  ├── Withdraw
  ├── Transfer
  ├── Transactions
- └── PIN Management
+ ├── PIN Management
+ └── About Me
 ```
 
 ---
@@ -397,19 +407,17 @@ Make sure MySQL is running.
 
 Create a database named:
 
-```text
-bankingapp
+```sql
+CREATE DATABASE bankingapp;
 ```
 
-Configure the local application properties:
+Configure your local application properties:
 
 ```text
 src/main/resources/application.properties
 ```
 
-Use your own local database credentials and other required secrets.
-
----
+Use your own local database credentials and other required secrets. Do not paste private credentials into source control.
 
 ## 🚀 Start Backend
 
@@ -431,15 +439,11 @@ The backend is configured to run on:
 http://localhost:8180
 ```
 
----
-
 ## 🧪 Backend Tests
 
 ```bash
 ./mvnw test
 ```
-
----
 
 ## 📦 Backend Build
 
@@ -451,9 +455,7 @@ http://localhost:8180
 
 # 🌐 Frontend Setup
 
-Open another terminal.
-
-From the project root:
+Open another terminal and navigate to the frontend:
 
 ```bash
 cd frontend
@@ -471,17 +473,13 @@ Start the development server:
 npm run dev
 ```
 
-Vite will display the local development URL in the terminal.
-
-Usually:
+Vite will display the local development URL in the terminal. The usual local URL is:
 
 ```text
 http://localhost:5173
 ```
 
 Use the exact URL shown by Vite if your configuration uses another port.
-
----
 
 ## 🏗️ Frontend Production Build
 
@@ -497,67 +495,53 @@ npm run preview
 
 ---
 
-# 📸 Screenshots
+# 📸 Application Screenshots — Review 2
 
-The screenshots below show the current frontend interface.
+The screenshots below show the **updated Review 2 frontend**. Place the corresponding image files in `screenshots/` using the exact filenames shown below. The image paths are case-sensitive on many hosting systems.
 
-## 🔐 Login
+### 🔐 Login
 
-![Login](./screenshots/login.png)
+![Banking Portal Login](./screenshots/Login.png)
 
----
+### 📝 Registration
 
-## 📝 Registration
+![Banking Portal Registration](./screenshots/Register.png)
 
-![Registration](./screenshots/register.png)
+### 📊 Dashboard — Balance & Navigation
 
----
+![Banking Portal Dashboard](./screenshots/Dashboard1.png)
 
-## 📊 Dashboard
-
-![Dashboard](./screenshots/Dashboard.png)
-
----
-
-## ⚡ Dashboard — Quick Actions
+### ⚡ Dashboard — Quick Actions & Account Summary
 
 ![Dashboard Quick Actions](./screenshots/Dashboard2.png)
 
----
+### 👤 Account Details
 
-## 👤 Account Details
+![Account Details](./screenshots/Account.png)
 
-![Account Details](./screenshots/account.png)
+### 📜 Transaction History
 
----
+![Transaction History](./screenshots/Transaction_History.png)
 
-## 💵 Deposit
+### 💵 Deposit
 
 ![Deposit](./screenshots/Deposit.png)
 
----
-
-## 💸 Withdraw
+### 💸 Withdraw
 
 ![Withdraw](./screenshots/Withdraw.png)
 
----
+### 🔄 Fund Transfer
 
-## 🔄 Fund Transfer
+![Fund Transfer](./screenshots/Transfer.png)
 
-![Transfer](./screenshots/transfer.png)
+### 🔑 PIN Management
 
----
+![PIN Management](./screenshots/Pin_Management.png)
 
-## 📜 Transactions
+### 🙋 About Me — New in Review 2
 
-![Transactions](./screenshots/transactions.png)
-
----
-
-## 🔑 PIN Management
-
-![PIN Management](./screenshots/pin-management.png)
+![About Me](./screenshots/About_Me.png)
 
 ---
 
@@ -568,15 +552,14 @@ Register
    ↓
 Login
    ↓
-OTP Verification
-   ↓
-Dashboard
+Authenticated Dashboard
    ├── Account Details
    ├── Deposit Cash
    ├── Withdraw Cash
    ├── Fund Transfer
    ├── Transaction History
-   └── PIN Management
+   ├── PIN Management
+   └── About Me
 ```
 
 ---
@@ -596,16 +579,14 @@ The root README provides an overall overview of the complete full-stack project.
 
 # 🐳 Docker
 
-The backend includes Docker-related configuration.
-
-Relevant files may include:
+The backend includes Docker-related configuration. Relevant files may include:
 
 ```text
 Dockerfile
 docker/docker-compose.yml
 ```
 
-These can be used for containerized development/deployment depending on the current project configuration.
+Use the Docker configuration present in the repository for containerized development or deployment.
 
 ---
 
@@ -617,11 +598,12 @@ Before running the complete application:
 ☐ MySQL is running
 ☐ bankingapp database exists
 ☐ Backend credentials are configured
-☐ JWT configuration is configured
+☐ Required application secrets are configured
 ☐ Email/OTP configuration is configured if required
 ☐ Backend is running on port 8180
 ☐ Frontend dependencies are installed
 ☐ Frontend API/base URL points to the backend
+☐ Review 2 screenshots are present in screenshots/
 ```
 
 ---
@@ -633,15 +615,15 @@ Before running the complete application:
 - Do not commit real passwords, PINs, JWT secrets, API keys, or email credentials.
 - If testing from another device on the same Wi-Fi network, `localhost` refers to that device, so the backend URL may need to use the host computer's local IP address.
 - Frontend and backend are maintained as separate applications inside this repository.
+- Screenshot filenames and letter casing in this README must match the files in `screenshots/`.
 
 ---
 
 # 🎯 Project Purpose
 
-This project demonstrates the practical development of a modern full-stack banking application.
+This project demonstrates the practical development of a full-stack banking application.
 
 It covers:
-
 - REST API development
 - React frontend development
 - Spring Boot
@@ -649,13 +631,14 @@ It covers:
 - JWT authentication
 - MySQL database integration
 - JPA/Hibernate
-- OTP/email verification
+- OTP/email verification functionality
 - Account management
 - Banking transactions
 - PIN management
 - Exception handling
 - Caching
 - Frontend/backend integration
+- UI/UX design and responsive frontend development
 
 ---
 

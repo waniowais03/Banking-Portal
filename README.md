@@ -345,10 +345,10 @@ The following images show the refreshed Review 2 interface. Screenshot filenames
 ## 🔐 Authentication
 
 ### Login
-![Banking Portal Login](./screenshots/Login.png)
+![Banking Portal Login](./screenshots/login.png)
 
 ### Registration
-![Banking Portal Registration](./screenshots/Register.png)
+![Banking Portal Registration](./screenshots/register.png)
 
 ## 📊 Dashboard
 
@@ -361,7 +361,7 @@ The following images show the refreshed Review 2 interface. Screenshot filenames
 ## 👤 Account and Transactions
 
 ### Account Details
-![Account Details](./screenshots/Account.png)
+![Account Details](./screenshots/account.png)
 
 ### Transaction History
 ![Transaction History](./screenshots/Transaction_History.png)
@@ -375,7 +375,7 @@ The following images show the refreshed Review 2 interface. Screenshot filenames
 ![Withdraw](./screenshots/Withdraw.png)
 
 ### Fund Transfer
-![Fund Transfer](./screenshots/Transfer.png)
+![Fund Transfer](./screenshots/transfer.png)
 
 ### PIN Management
 ![PIN Management](./screenshots/Pin_Management.png)
